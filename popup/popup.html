@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>X Post to Markdown</h1>
+  <div class="row">
+    <button id="save" class="primary">Save this post</button>
+    <button id="copy">Copy</button>
+  </div>
+  <p id="status"></p>
+
+  <h2>Options</h2>
+  <label>Images
+    <select id="imageMode">
+      <option value="local">Download next to the .md file</option>
+      <option value="remote">Link to images on X</option>
+    </select>
+  </label>
+  <label>Folder (inside Downloads)
+    <input id="folder" type="text" placeholder="X Posts">
+  </label>
+  <label class="check"><input id="thread" type="checkbox"> Include the author's whole thread</label>
+  <label class="check"><input id="frontMatter" type="checkbox"> Add YAML front matter</label>
+  <p class="hint">Tip: every post also has a Markdown button next to its share icon. Shortcut: Alt+Shift+M.</p>
+  <script src="popup.js"></script>
+</body>
+</html>
