@@ -1,8 +1,11 @@
 /*
- * background.js — saves the Markdown file (and images) with chrome.downloads,
- * and forwards the toolbar / keyboard shortcut to the page.
+ * background.js — saves the export into the folder the user picked (File System
+ * Access API), or into Downloads with chrome.downloads, and forwards the
+ * keyboard shortcut to the page.
  */
 'use strict';
+
+importScripts('fsstore.js');
 
 function cleanPart(s) {
   return (s || '')
@@ -33,7 +36,7 @@ function download(opts) {
   });
 }
 
-async function saveExport(msg) {
+async function saveToDownloads(msg) {
   const root = (msg.folder || '').split('/').map(cleanPart).filter(Boolean).join('/');
   const base = cleanPart(msg.baseName);
   const hasImages = msg.images && msg.images.length > 0;
@@ -54,12 +57,53 @@ async function saveExport(msg) {
   return { ok: true, path: mdPath, failed };
 }
 
-chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-  if (!msg || msg.type !== 'x2md-download') return;
-  saveExport(msg)
-    .then(sendResponse)
-    .catch((err) => sendResponse({ ok: false, error: err.message }));
-  return true;
+/**
+ * Save into the chosen folder when we already have write access to it.
+ * Otherwise (first export, or Chrome asks again after a restart) open the
+ * save page, where one click picks the folder or grants access, then saves.
+ */
+async function saveExport(msg, sender) {
+  const { saveTo } = await chrome.storage.sync.get({ saveTo: 'folder' });
+  if (saveTo === 'downloads') return saveToDownloads(msg);
+
+  try {
+    const folder = await X2MDStore.getFolder();
+    if (folder && (await X2MDStore.hasPermission(folder, false))) {
+      return await X2MDStore.writeExport(folder, msg);
+    }
+  } catch (err) {
+    console.warn('[x2md] direct folder write failed, asking on the save page', err);
+  }
+
+  const id = String(Date.now()) + Math.random().toString(36).slice(2, 8);
+  await X2MDStore.setJob(id, {
+    baseName: msg.baseName,
+    markdown: msg.markdown,
+    images: msg.images,
+    folder: msg.folder,
+    title: msg.title || msg.baseName,
+    sourceTabId: sender && sender.tab ? sender.tab.id : null,
+  });
+  await chrome.tabs.create({ url: chrome.runtime.getURL('pages/save.html?job=' + id) });
+  return { ok: true, pending: true };
+}
+
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (!msg) return;
+  if (msg.type === 'x2md-download') {
+    saveExport(msg, sender)
+      .then(sendResponse)
+      .catch((err) => sendResponse({ ok: false, error: err.message }));
+    return true;
+  }
+  if (msg.type === 'x2md-download-fallback') {
+    // From the save page: put this export in Downloads instead.
+    X2MDStore.getJob(msg.job)
+      .then((job) => saveToDownloads(job))
+      .then(sendResponse)
+      .catch((err) => sendResponse({ ok: false, error: err.message }));
+    return true;
+  }
 });
 
 chrome.commands.onCommand.addListener(async (command) => {

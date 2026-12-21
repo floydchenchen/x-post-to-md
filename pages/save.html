@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>X Post to Markdown: save location</title>
+  <link rel="stylesheet" href="save.css">
+</head>
+<body>
+  <main>
+    <h1>X Post to Markdown</h1>
+    <p id="what" class="what"></p>
+
+    <section id="current" hidden>
+      <p class="label">Exports are saved to</p>
+      <p class="folder">📁 <span id="folderName"></span></p>
+    </section>
+
+    <div class="buttons">
+      <button id="allow" class="primary" hidden>Allow access and save</button>
+      <button id="choose" class="primary">Choose a folder…</button>
+      <button id="downloads" class="link" hidden>Save to Downloads instead</button>
+    </div>
+
+    <p id="hint" class="hint">Pick any folder, for example a folder in your Obsidian vault. It is remembered for every export. Chrome may ask to confirm access once per session.</p>
+    <p id="status"></p>
+  </main>
+  <script src="../src/fsstore.js"></script>
+  <script src="save.js"></script>
+</body>
+</html>

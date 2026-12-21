@@ -10,14 +10,15 @@ A Chrome extension that saves any X (Twitter) post, thread or **X Article** as a
 - **Toolbar popup / shortcut.** Save or copy the open post from the toolbar icon, or press **Alt+Shift+M**.
 - **Articles.** Long-form X Articles keep their structure: title, cover image, headings, lists, blockquotes, dividers, image captions, and display math (`$$ … $$` from the original TeX source).
 - **Threads.** On a post's own page, the author's consecutive posts are exported together as one file.
-- **Images saved locally.** By default images are downloaded at original resolution into `images/` next to the `.md`, so the file still works offline (Obsidian, Typora, VS Code …). You can switch to linking images on X instead.
+- **Save anywhere.** The first export asks you to pick a folder (for example a folder in your Obsidian vault) and remembers it. Change it any time from the toolbar popup, or switch to saving in Downloads.
+- **Images saved locally.** By default images are saved at original resolution into `images/` next to the `.md`, so the file still works offline (Obsidian, Typora, VS Code …). You can switch to linking images on X instead.
 - **Front matter.** Optional YAML header with title, author, source URL and dates.
 - No servers, no tracking, no build step. Everything runs in your browser from the page you are looking at.
 
-Output layout (inside your Downloads folder):
+Output layout (inside the folder you picked):
 
 ```
-X Posts/
+your-folder/
 └── 2026-12-14 - iykshani - LLM post training and RL from the ground up, in depth/
     ├── 2026-12-14 - iykshani - LLM post training and RL from the ground up, in depth.md
     └── images/
@@ -37,14 +38,15 @@ From source (until it is on the Chrome Web Store):
 
 安装：下载/克隆本仓库 → 打开 `chrome://extensions` → 打开右上角「开发者模式」→「加载已解压的扩展程序」→ 选择含有 `manifest.json` 的文件夹。之后在 x.com 每条帖子的操作栏里会多出一个 Markdown 按钮。
 
-> If Chrome is set to "Ask where to save each file", it will ask once per file (the `.md` and each image). Turn that setting off, or choose "Link to images on X" in the popup.
+> The folder is written with Chrome's File System Access API. After Chrome restarts it may ask once to confirm access: the extension opens a small tab where one click allows it and finishes the save.
 
 ## Options (toolbar popup)
 
 | Option | Default | |
 |---|---|---|
 | Images | Download next to the .md file | or link to the images on X |
-| Folder | `X Posts` | sub-folder of Downloads |
+| Save to | A folder I choose | picked on the first export; or Downloads |
+| Sub-folder of Downloads | `X Posts` | only when saving to Downloads |
 | Include the author's whole thread | on | only applies on a post's own page |
 | YAML front matter | on | |
 
@@ -55,7 +57,9 @@ X renders posts with stable `data-testid` hooks (`tweetText`, `tweetPhoto`, `Use
 ```
 src/x2md.js        DOM → Markdown converter (no dependencies)
 src/content.js     adds the button, expands "Show more", sends results to the background
-src/background.js  saves the .md and images, handles the keyboard shortcut
+src/background.js  saves the export (chosen folder or Downloads), handles the keyboard shortcut
+src/fsstore.js     remembers the chosen folder (IndexedDB) and writes files into it
+pages/save.html    asks for the folder / access when needed, then saves
 popup/             toolbar popup with options
 ```
 

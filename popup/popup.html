@@ -19,12 +19,23 @@
       <option value="remote">Link to images on X</option>
     </select>
   </label>
-  <label>Folder (inside Downloads)
+  <label>Save to
+    <select id="saveTo">
+      <option value="folder">A folder I choose</option>
+      <option value="downloads">Downloads</option>
+    </select>
+  </label>
+  <div id="folderRow" class="folder-row">
+    <span id="folderName">No folder chosen yet</span>
+    <button id="changeFolder" type="button">Change…</button>
+  </div>
+  <label id="dlRow" hidden>Sub-folder of Downloads
     <input id="folder" type="text" placeholder="X Posts">
   </label>
   <label class="check"><input id="thread" type="checkbox"> Include the author's whole thread</label>
   <label class="check"><input id="frontMatter" type="checkbox"> Add YAML front matter</label>
   <p class="hint">Tip: every post also has a Markdown button next to its share icon. Shortcut: Alt+Shift+M.</p>
+  <script src="../src/fsstore.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

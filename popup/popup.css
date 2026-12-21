@@ -11,3 +11,7 @@ label.check { display: flex; gap: 6px; align-items: center; }
 #status { min-height: 1.2em; margin: 8px 0 0; color: #536471; }
 #status.err { color: #f4212e; }
 .hint { color: #536471; font-size: 12px; }
+.folder-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -2px 0 8px; }
+.folder-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.folder-row button { flex: 0 0 auto; padding: 4px 10px; font-weight: 500; }
+[hidden] { display: none !important; }

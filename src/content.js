@@ -65,11 +65,15 @@
     const resp = await chrome.runtime.sendMessage({
       type: 'x2md-download',
       folder: settings.folder,
+      title: result.title,
       baseName: result.baseName,
       markdown: result.markdown,
       images: result.images,
     });
-    if (resp && resp.ok) {
+    result.pending = !!(resp && resp.pending);
+    if (resp && resp.ok && resp.pending) {
+      toast('Pick where to save in the new tab');
+    } else if (resp && resp.ok) {
       toast('Saved ' + resp.path + (result.images.length ? ' + ' + result.images.length + ' image(s)' : ''));
     } else {
       throw new Error((resp && resp.error) || 'Download failed');
@@ -148,7 +152,7 @@
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (!msg || msg.type !== 'x2md-export-page') return;
     runExport(null, msg.mode)
-      .then((r) => sendResponse({ ok: true, title: r.title, images: r.images.length }))
+      .then((r) => sendResponse({ ok: true, title: r.title, images: r.images.length, pending: r.pending }))
       .catch((err) => {
         toast('Export failed: ' + err.message, true);
         sendResponse({ ok: false, error: err.message });
