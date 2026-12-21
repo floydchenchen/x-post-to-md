@@ -19,8 +19,8 @@ Output layout (inside the folder you picked):
 
 ```
 your-folder/
-└── 2026-12-14 - iykshani - LLM post training and RL from the ground up, in depth/
-    ├── 2026-12-14 - iykshani - LLM post training and RL from the ground up, in depth.md
+└── LLM post training and RL from the ground up, in depth/
+    ├── LLM post training and RL from the ground up, in depth.md
     └── images/
         ├── 01.jpg
         ├── 02.png

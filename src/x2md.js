@@ -532,16 +532,41 @@
     return all[0] || null;
   }
 
-  function slugify(s, max) {
+  /** First sentence (or line) of a post's text, used as its title. */
+  function firstSentence(text, max) {
+    const t = (text || '').replace(/https?:\/\/\S+/g, '').trim();
+    const line = t.split(/\n/).map((l) => l.trim()).find(Boolean) || '';
+    // End at the first sentence break that leaves a real sentence (skips "e.g.").
+    const re = /[.!?](?=\s|$)|[。！？]/g;
+    let out = line;
+    let m;
+    while ((m = re.exec(line))) {
+      if ([...line.slice(0, m.index)].length >= 12) {
+        out = line.slice(0, m.index + 1);
+        break;
+      }
+    }
+    out = out.trim();
+    if ([...out].length > max) out = [...out].slice(0, max).join('').trim() + '…';
+    return out;
+  }
+
+  /**
+   * File name that looks like the original title. Characters that file systems
+   * (or Obsidian links) reject are swapped for their full-width look-alikes.
+   */
+  function fileTitle(s) {
+    const map = { '/': '／', '\\': '＼', ':': '：', '*': '＊', '?': '？', '"': '＂', '<': '＜', '>': '＞', '|': '｜', '#': '＃', '^': '＾', '[': '［', ']': '］', '~': '～' };
     return (s || '')
-      .replace(/[\u0000-\u001f\\/:*?"<>|#^\[\]]/g, ' ')
-      .replace(/https?\S+/g, '')
+      .replace(/[\u0000-\u001f]/g, ' ')
+      .replace(/[\/\\:*?"<>|#^\[\]~]/g, (c) => map[c])
       .replace(/\s+/g, ' ')
       .trim()
-      .slice(0, max || 60)
-      .trim()
+      .slice(0, 150)
+      .replace(/^\.+/, '')
       .replace(/[. ]+$/, '') || 'x-post';
   }
+
 
   /**
    * Export.
@@ -577,8 +602,7 @@
       const chunks = posts.map((p) => convertTweet(p, ctx));
       body = chunks.join('\n\n---\n\n');
       const firstText = q(posts[0], '[data-testid="tweetText"]');
-      title = slugify(firstText ? firstText.textContent : '', 80) || 'Post by @' + au.handle;
-      if (posts.length > 1) title = title + ' (thread, ' + posts.length + ' posts)';
+      title = firstSentence(firstText ? firstText.textContent : '', 100) || 'Post by @' + au.handle;
     }
 
     const date = pl.datetime ? new Date(pl.datetime) : null;
@@ -604,7 +628,7 @@
     header.push(byline, '');
 
     const markdown = (header.join('\n') + '\n' + body.trim() + '\n').replace(/\n{3,}/g, '\n\n');
-    const baseName = slugify([dateStr, au.handle, title].filter(Boolean).join(' - '), 90);
+    const baseName = fileTitle(title);
     return { markdown, title, baseName, images: ctx.images, meta: { author: au, url: pl.url, datetime: pl.datetime, isArticle } };
   }
 
