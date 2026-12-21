@@ -500,7 +500,7 @@
   // ---------- page-level export ----------
 
   function tweetArticles() {
-    return qa(document, 'article[data-testid="tweet"], article[role="article"]').filter(
+    return qa(document, 'article[data-testid="tweet"], article[role="article"], article[data-testid="twitterArticleReadView"]').filter(
       (a, i, arr) => arr.indexOf(a) === i && !a.parentElement.closest('article')
     );
   }

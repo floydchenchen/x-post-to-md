@@ -77,13 +77,7 @@
     return result;
   }
 
-  function addButton(article) {
-    if (article.querySelector(':scope .' + BTN_CLASS)) return;
-    // The action bar of this post (not of a quoted post).
-    const groups = Array.from(article.querySelectorAll('[role="group"]')).filter((g) => g.closest('article') === article);
-    const bar = groups[groups.length - 1];
-    if (!bar) return;
-
+  function makeButton(article) {
     const wrap = document.createElement('div');
     wrap.className = BTN_CLASS + '-wrap';
     const btn = document.createElement('button');
@@ -106,11 +100,38 @@
       }
     });
     wrap.appendChild(btn);
-    bar.appendChild(wrap);
+    return wrap;
+  }
+
+  /** The post an element belongs to; an Article's read view is part of its post. */
+  function ownerArticle(el) {
+    let a = el.closest('article');
+    while (a && a.getAttribute('data-testid') === 'twitterArticleReadView' && a.parentElement) {
+      const outer = a.parentElement.closest('article');
+      if (!outer) break;
+      a = outer;
+    }
+    return a;
+  }
+
+  /**
+   * Put a button in every action bar of this post (not of a quoted post).
+   * X Articles have two bars: one under the title and one at the end.
+   */
+  function addButtons(article) {
+    const bars = Array.from(article.querySelectorAll('[role="group"]')).filter(
+      (g) =>
+        ownerArticle(g) === article &&
+        g.querySelector('[data-testid="reply"], [data-testid="like"], [data-testid="unlike"], [data-testid="retweet"]')
+    );
+    for (const bar of bars) {
+      if (bar.querySelector(':scope > .' + BTN_CLASS + '-wrap')) continue;
+      bar.appendChild(makeButton(article));
+    }
   }
 
   function scan() {
-    for (const a of X2MD.tweetArticles()) addButton(a);
+    for (const a of X2MD.tweetArticles()) addButtons(a);
   }
 
   let pending = false;
