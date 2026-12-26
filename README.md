@@ -13,7 +13,7 @@ A Chrome extension that saves any X (Twitter) post, thread or **X Article** as a
 - **Save anywhere.** The first export asks you to pick a folder (for example a folder in your Obsidian vault) and remembers it. Change it any time from the toolbar popup, or switch to saving in Downloads.
 - **Images saved locally.** By default images are saved at original resolution into `images/` next to the `.md`, so the file still works offline (Obsidian, Typora, VS Code …). You can switch to linking images on X instead.
 - **Front matter.** Optional YAML header with title, author, source URL and dates.
-- No servers, no tracking, no build step. Everything runs in your browser from the page you are looking at.
+- No servers, no tracking, no build step. Everything runs in your browser from the page you are looking at. See the [privacy policy](PRIVACY.md).
 
 Output layout (inside the folder you picked):
 
