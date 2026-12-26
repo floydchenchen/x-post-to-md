@@ -11,7 +11,7 @@
   const ICON =
     '<svg viewBox="0 0 24 24" width="18.75" height="18.75" aria-hidden="true">' +
     '<path fill="currentColor" d="M3 5.5A2.5 2.5 0 0 1 5.5 3h13A2.5 2.5 0 0 1 21 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5v-13zM5.5 5a.5.5 0 0 0-.5.5v13a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5v-13a.5.5 0 0 0-.5-.5h-13z"/>' +
-    '<path fill="currentColor" d="M6.5 15.5v-7h1.8l1.7 2.3 1.7-2.3h1.8v7h-1.8v-4.4l-1.7 2.2-1.7-2.2v4.4H6.5zM16.2 15.7l-2.6-3h1.7V8.5h1.8v4.2H18.8l-2.6 3z"/>' +
+    '<path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M6.9 8.8l4.4 6.4M11.3 8.8l-4.4 6.4M15.9 8.6v6.6M13.8 13.3l2.1 2.1 2.1-2.1"/>' +
     '</svg>';
 
   function getSettings() {
